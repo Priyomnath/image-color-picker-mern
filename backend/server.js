@@ -24,6 +24,8 @@ app.use(cookieParser());
 //18/07/2026
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://imagehexpicker.com",
+  "https://www.imagehexpicker.com",
   "https://image-color-picker-mern-lks9.vercel.app",
   "https://image-color-picker-mern-z72c-lilac.vercel.app",
 ];
