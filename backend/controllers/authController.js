@@ -108,7 +108,8 @@ export const registerUser = async (req, res) => {
     try {
       await sendOTPEmail(
         normalizedEmail,
-        otp
+        otp,
+        "register"
       );
     } catch (emailError) {
       console.error(
@@ -409,7 +410,8 @@ export const resendRegisterOTP = async (req, res) => {
     // =========================================
 
     try {
-      await sendOTPEmail(normalizedEmail, otp);
+      //await sendOTPEmail(normalizedEmail, otp);
+      await sendOTPEmail(normalizedEmail, otp, "register");
     } catch (emailError) {
       console.error("RESEND REGISTER OTP EMAIL FAILED:", emailError);
 
@@ -633,13 +635,14 @@ export const sendLoginOTP = async (req, res) => {
     // =========================================
 
     try {
-      await sendOTPEmail(normalizedEmail, otp);
+      //await sendOTPEmail(normalizedEmail, otp);
+      await sendOTPEmail(normalizedEmail, otp, "login");
     } catch (emailError) {
       console.error("LOGIN OTP EMAIL FAILED:", emailError);
 
       await OTP.deleteMany({
         email: normalizedEmail,
-        purpose: "register",
+        purpose: "login",
       });
 
       throw emailError;
