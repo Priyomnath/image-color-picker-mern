@@ -56,30 +56,71 @@ export const downloadColorImage = async (req, res) => {
 //07/08/2026 {time:  PM}
 export const savePalette = async (req, res) => {
   try {
-    console.log("========== SAVE PALETTE ==========");
-    console.log("USER:", req.user);
-    console.log("BODY:", req.body);
-
     const { colors, dominantColor, title, image } = req.body;
+
+    if (!Array.isArray(colors) || colors.length === 0 || colors.length > 20) {
+      return res.status(400).json({
+        success: false,
+        message: "Colors must be an array containing 1 to 20 colors",
+      });
+    }
+
+    const isValidHex = (color) =>
+      typeof color === "string" && /^#([0-9A-Fa-f]{6})$/.test(color);
+
+    if (!colors.every(isValidHex)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid color format. Use HEX colors like #FF0000",
+      });
+    }
+
+    if (!isValidHex(dominantColor)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid dominant color",
+      });
+    }
+
+    if (typeof title !== "string" || title.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Palette title is required",
+      });
+    }
+
+    if (title.trim().length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Palette title must be under 100 characters",
+      });
+    }
+
+    if (typeof image !== "string" || image.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Image URL is required",
+      });
+    }
 
     const palette = await Color.create({
       user: req.user.id,
       colors,
       dominantColor,
-      title,
+      title: title.trim(),
       image,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       palette,
     });
   } catch (error) {
-    console.error("SAVE ERROR:", error);
+    console.error("SAVE PALETTE ERROR:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to save palette",
     });
   }
 };
