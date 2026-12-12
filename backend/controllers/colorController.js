@@ -109,9 +109,13 @@ export const savePalette = async (req, res) => {
 // };
 
 // 14/07/2026
+// 12/12/2026
 export const toggleFavorite = async (req, res) => {
   try {
-    const palette = await Color.findById(req.params.id);
+    const palette = await Color.findOne({
+      _id: req.params.id,
+      user: req.user.id,
+    });
 
     if (!palette) {
       return res.status(404).json({
@@ -121,44 +125,72 @@ export const toggleFavorite = async (req, res) => {
     }
 
     palette.favorite = !palette.favorite;
+
     await palette.save();
 
-    res.json({
+    return res.status(200).json({
       success: true,
       favorite: palette.favorite,
     });
   } catch (error) {
-    console.error("Save Palette Error:", error);
+    console.error("TOGGLE FAVORITE ERROR:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to update favorite",
     });
   }
 };
 
+
 //12/07/2026
+
 export const updatePalette = async (req, res) => {
   try {
     const { title } = req.body;
 
-    const palette = await Color.findByIdAndUpdate(
-      req.params.id,
-      { title },
-      { new: true },
+    if (typeof title !== "string" || !title.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid palette title is required",
+      });
+    }
+
+    const palette = await Color.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+      },
+      {
+        title: title.trim(),
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
     );
 
-    res.json({
+    if (!palette) {
+      return res.status(404).json({
+        success: false,
+        message: "Palette not found",
+      });
+    }
+
+    return res.status(200).json({
       success: true,
       palette,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("UPDATE PALETTE ERROR:", error.message);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to update palette",
     });
   }
 };
+
 
 // Get My Palettes
 export const getPalettes = async (req, res) => {
